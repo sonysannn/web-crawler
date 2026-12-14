@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Web Spider – demo</title>
+<style>
+  body { background: #101114; color: #e6e6e6; font: 17px/1.6 -apple-system, "Helvetica Neue", Arial, sans-serif; margin: 0; }
+  header { position: sticky; top: 0; background: #16171bee; border-bottom: 1px solid #2a2b31; padding: 12px 24px; display: flex; gap: 16px; align-items: center; z-index: 10; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  button, .bm { background: #2a2b31; color: #e6e6e6; border: 1px solid #3a3b42; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; }
+  .bm { border-style: dashed; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  ol { padding-left: 2.6em; }
+  li { margin: 6px 0; }
+  a { color: #8ab4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .up { color: #8ab4ff; margin-right: 4px; }
+  .muted { color: #9a9aa2; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Referensi</h1>
+  <button id="toggle">🕷 Munculkan / hilangkan laba-laba</button>
+  <a class="bm" id="bookmarklet" href="#" title="Seret ke bookmarks bar">🕷 Web Spider</a>
+</header>
+<main>
+  <p class="muted">Gerakkan mouse untuk memancing laba-laba. Kalau mouse diam, ia berjalan sendiri dari link ke link.
+  Seret tombol bergaris putus-putus "🕷 Web Spider" ke bookmarks bar, lalu klik di situs lain (misalnya Wikipedia) untuk melepas laba-laba di sana.</p>
+  <ol id="refs"></ol>
+</main>
+<script>
+  // Daftar referensi palsu supaya ada banyak link untuk dirayapi
+  const authors = ['Hartono, B.', 'Lindqvist, M.', 'Okafor, C.', 'Tanaka, Y.', 'Moreau, P.', 'Siregar, D.', 'Kowalski, A.', 'Navarro, L.', 'Whitfield, R.', 'Rahman, S.', 'Bergström, E.', 'Achebe, N.'];
+  const topics = ['Silk Proteins and Orb-Web Geometry', 'A Field Guide to Jumping Spiders', 'Venom Composition in Tropical Arachnids', 'Myths of the Weaver: Folklore Across Asia', 'Hypertext and the Shape of the Early Web', 'Graph Theory for Link Analysis', 'Crawling at Scale: Search Engine Indexing', 'Arachnophobia: A Clinical Review', 'Biomechanics of Eight-Legged Locomotion', 'Spinnerets and Silk Spinning in Theridiidae', 'The Spider in Classical Mythology', 'Navigating the Deep Web'];
+  const pubs = ['Journal of Arachnology', 'Oxford University Press', 'Web Science Review', 'Cambridge Scholars Publishing', 'Toxicon', 'Plant Biotechnology Journal', 'Springer', 'University of Nebraska Press'];
+  const r = (a) => a[Math.floor(Math.random() * a.length)];
+  const n = (k) => String(Math.floor(Math.random() * 10 ** k)).padStart(k, '0');
+  const ol = document.getElementById('refs');
+  for (let i = 0; i < 160; i++) {
+    const year = 1970 + Math.floor(Math.random() * 55);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="up" href="#cite-${i}">^</a>${r(authors)} (${year}). ` +
+      `<a href="#ref-${i}"><i>${r(topics)}</i></a>. ${r(pubs)}. p. ${10 + Math.floor(Math.random() * 400)}. ` +
+      `<a href="#isbn-${i}">ISBN 978-${n(1)}-${n(4)}-${n(4)}-${n(1)}</a>` +
+      (Math.random() < 0.6 ? `. <a href="#doi-${i}">doi:10.${n(4)}/${n(6)}</a>` : '') +
+      (Math.random() < 0.4 ? `. <a href="#pmid-${i}">PMID ${n(8)}</a>` : '') + '.';
+    ol.appendChild(li);
+  }
+
+  // Tombol untuk memunculkan/menghilangkan laba-laba
+  let code = '';
+  const run = () => (0, eval)(code);
+  fetch('spider.js').then((res) => res.text()).then((t) => {
+    code = t;
+    document.getElementById('bookmarklet').href = 'javascript:' + encodeURIComponent(t);
+    run();
+  });
+  document.getElementById('toggle').onclick = run;
+  document.getElementById('bookmarklet').onclick = (e) => { e.preventDefault(); run(); };
+</script>
+</body>
+</html>
